@@ -198,6 +198,11 @@ Premium checkout creates an automatic monthly recurrence for EUR 2.00. Premium i
 after the backend independently reads a `PAID` status from GoPay. Notification processing is
 idempotent, and each verified monthly charge extends access by one month.
 
+An account can have one running subscription. A second checkout is rejected, and if two parallel
+checkouts are both paid, the newer recurrence is stopped automatically. Cancelling stops all future
+charges and keeps Premium until the paid period ends. A full refund removes the refunded month but
+does not stop the recurrence.
+
 ### PostgreSQL integration tests
 
 The Docker initialization creates an isolated `dilemma_killer_ts_test` database. After copying `.env.example` to `.env`, run:

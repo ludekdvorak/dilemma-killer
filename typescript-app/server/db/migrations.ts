@@ -131,6 +131,23 @@ const migrations: Migration[] = [
         CHECK (game_id IN ('wheel', 'dice', 'slots', 'cards', 'roulette', 'horserace', 'bomb'));
     `,
   },
+  {
+    version: 5,
+    name: 'subscription_tracking',
+    sql: `
+      ALTER TABLE payment_orders
+        ADD COLUMN credited_duration INTERVAL,
+        ADD COLUMN revoked_at TIMESTAMPTZ,
+        ADD COLUMN recurrence_canceled_at TIMESTAMPTZ;
+
+      UPDATE payment_orders
+        SET credited_duration = INTERVAL '1 month'
+        WHERE state IN ('PAID', 'RECURRENCE_CANCELED', 'PARTIALLY_REFUNDED', 'REFUNDED');
+      UPDATE payment_orders
+        SET recurrence_canceled_at = updated_at, state = 'PAID'
+        WHERE state = 'RECURRENCE_CANCELED';
+    `,
+  },
 ];
 
 const migrationLockId = 1_947_260_314;
