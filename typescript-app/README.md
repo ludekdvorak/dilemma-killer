@@ -14,8 +14,9 @@ The same Express application can run as a conventional Node.js service or inside
 
 ## Features
 
-- Lucky Wheel, 3D Dice Roll, Winner Slots, and Card Draw are free
-- Roulette, Horse Racing, and Ticking Bomb are Premium
+- Every game is free while GoPay is not configured
+- With GoPay configured, Roulette, Horse Racing, and Ticking Bomb require Premium
+- Optional link for voluntary contributions, which never unlock anything
 - Optional email/password accounts
 - Google sign-up and sign-in with automatic account creation
 - In-game login dialog that preserves the current players and round
@@ -161,6 +162,7 @@ The included `Dockerfile` packages the same one-service production build if the 
 | `ALLOW_MOCK_UPGRADE` | Enable the payment-free Premium demo outside production | Always disabled in production |
 | `RUN_MIGRATIONS_ON_START` | Apply committed migrations before listening | `true` |
 | `VITE_BACKEND_URL` | Development proxy destination | `http://localhost:8080` |
+| `SUPPORT_URL` | HTTPS link to a voluntary contribution page; hidden when empty | Not set |
 | `APP_BASE_URL` | Public HTTPS origin used for GoPay returns and notifications | Not set |
 | `GOPAY_GOID` | GoPay merchant account identifier | Not set |
 | `GOPAY_CLIENT_ID` | GoPay OAuth client identifier | Not set |

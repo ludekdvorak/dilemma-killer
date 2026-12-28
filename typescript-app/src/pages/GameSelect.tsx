@@ -2,7 +2,9 @@ import type { CSSProperties } from 'react';
 import type { GameId, GameSummary, Player } from '../../shared/contracts';
 import { GAME_DEFINITIONS } from '../../shared/games';
 import GameAccount from '../components/GameAccount';
+import SupportLink from '../components/SupportLink';
 import { useAuth } from '../context/AuthContext';
+import { usePublicConfig } from '../context/PublicConfigContext';
 import styles from './GameSelect.module.css';
 
 interface GameSelectProps {
@@ -34,9 +36,10 @@ export default function GameSelect({
   onGoToAuth,
 }: GameSelectProps) {
   const { user, loading } = useAuth();
+  const { goPayConfigured } = usePublicConfig();
   const games = GAME_DEFINITIONS.map((game) => ({
     ...game,
-    locked: game.premium && !user?.premium,
+    locked: goPayConfigured && game.premium && !user?.premium,
   }));
 
   const handleClick = (game: GameSummary) => {
@@ -67,7 +70,7 @@ export default function GameSelect({
             className={`${styles.gameCard} ${game.locked ? styles.locked : ''}`}
             style={{ '--game-color': GAME_COLORS[game.id] } as GameCardStyle}
             onClick={() => handleClick(game)}
-            disabled={game.premium && loading}
+            disabled={game.locked && loading}
             aria-label={`${game.name}${game.locked ? ', Premium, open upgrade' : ', play'}`}
           >
             <div className={styles.gameIcon}>{game.icon}</div>
@@ -80,6 +83,7 @@ export default function GameSelect({
         ))}
 
       </section>
+      <SupportLink />
     </main>
   );
 }

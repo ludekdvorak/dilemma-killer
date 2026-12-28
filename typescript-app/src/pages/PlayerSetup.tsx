@@ -11,6 +11,7 @@ import {
   updateGroup,
 } from '../api';
 import Dice3D from '../components/Dice3D';
+import SupportLink from '../components/SupportLink';
 import { useAuth } from '../context/AuthContext';
 import styles from './PlayerSetup.module.css';
 
@@ -326,6 +327,7 @@ export default function PlayerSetup({
           </button>
         </footer>
       </section>
+      <SupportLink />
     </main>
   );
 }

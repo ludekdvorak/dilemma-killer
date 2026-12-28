@@ -23,6 +23,7 @@ describe('public API', () => {
     await request(app).get('/api/config').expect(200, {
       mockUpgradeEnabled: true,
       goPayConfigured: false,
+      supportUrl: null,
       premiumPrice: {
         amountMinor: 200,
         formatted: '€2',
@@ -33,22 +34,22 @@ describe('public API', () => {
     await request(app).get('/api/wheel/health').expect(200, 'Dilemma Killer API is running!');
   });
 
-  it('shows the free games and locks only the three premium games for anonymous users', async () => {
+  it('shows every game unlocked while Premium cannot be bought', async () => {
     const response = await request(app).get('/api/games').expect(200);
     expect(response.body.map((game: { id: string }) => game.id)).toEqual(['wheel', 'dice', 'slots', 'cards', 'roulette', 'horserace', 'bomb']);
-    expect(response.body.map((game: { locked: boolean }) => game.locked)).toEqual([false, false, false, false, true, true, true]);
+    expect(response.body.map((game: { locked: boolean }) => game.locked)).toEqual(Array(7).fill(false));
   });
 
-  it('allows all four free games but rejects each premium endpoint', async () => {
+  it('lets anonymous users play every game while Premium cannot be bought', async () => {
     const diceResponse = await request(app).post('/api/games/dice/roll').send(players).expect(200);
     expect(diceResponse.body.rolls).toHaveLength(2);
     const slotsResponse = await request(app).post('/api/games/slots/spin').send(players).expect(200);
     expect(slotsResponse.body.winner).toBeDefined();
     await request(app).post('/api/games/cards/draw').send(players).expect(200);
     await request(app).post('/api/wheel/spin').send(players).expect(200);
-    await request(app).post('/api/games/roulette/spin').send(players).expect(403);
-    await request(app).post('/api/games/horserace/race').send(players).expect(403);
-    await request(app).post('/api/games/bomb/start').send(players).expect(403);
+    await request(app).post('/api/games/roulette/spin').send(players).expect(200);
+    await request(app).post('/api/games/horserace/race').send(players).expect(200);
+    await request(app).post('/api/games/bomb/start').send(players).expect(200);
   });
 
   it('requires authentication for saved players and statistics', async () => {

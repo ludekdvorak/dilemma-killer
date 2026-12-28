@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { SubscriptionStatus } from '../../shared/contracts';
 import { cancelSubscription, getSubscriptionStatus } from '../api';
 import { useAuth } from '../context/AuthContext';
+import { usePublicConfig } from '../context/PublicConfigContext';
 import styles from './Profile.module.css';
 
 interface ProfileProps {
@@ -16,6 +17,7 @@ function formatExpiry(value: string | null): string {
 
 export default function Profile({ onBack, onUpgrade }: ProfileProps) {
   const { user, updateProfile, changePassword, logout } = useAuth();
+  const { goPayConfigured } = usePublicConfig();
   const [email, setEmail] = useState(user?.email ?? '');
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
   const [profilePassword, setProfilePassword] = useState('');
@@ -103,6 +105,8 @@ export default function Profile({ onBack, onUpgrade }: ProfileProps) {
     }
   };
 
+  const showPremium = goPayConfigured || subscription?.autoRenewing;
+
   return (
     <main className={styles.page}>
       <header className={styles.header}>
@@ -110,7 +114,7 @@ export default function Profile({ onBack, onUpgrade }: ProfileProps) {
         <div className={styles.logo}>🎮 DILEMMA KILLER</div>
         <div className={styles.avatar}>{user.displayName.slice(0, 1).toUpperCase()}</div>
         <h1>YOUR <span>ACCOUNT</span></h1>
-        <p>Manage your identity and Premium membership.</p>
+        <p>Manage your identity{showPremium ? ' and Premium membership' : ' and password'}.</p>
       </header>
 
       <section className={styles.grid}>
@@ -147,7 +151,7 @@ export default function Profile({ onBack, onUpgrade }: ProfileProps) {
           )}
         </form>
 
-        <article className={`${styles.card} ${styles.premiumCard}`}>
+        {showPremium && <article className={`${styles.card} ${styles.premiumCard}`}>
           <div className={styles.cardHeading}>
             <span>03</span>
             <div><h2>PREMIUM</h2><p>Every game, every month.</p></div>
@@ -166,7 +170,7 @@ export default function Profile({ onBack, onUpgrade }: ProfileProps) {
               Cancel automatic renewal
             </button>
           )}
-        </article>
+        </article>}
       </section>
 
       <button className={styles.signOut} onClick={() => void logout()}>Sign out</button>

@@ -69,6 +69,7 @@ export function createApp({
     response.json({
       mockUpgradeEnabled: config.allowMockUpgrade,
       goPayConfigured: config.goPay.configured,
+      supportUrl: config.supportUrl,
       premiumPrice: {
         amountMinor: config.goPay.premiumAmountMinor,
         formatted: '€2',

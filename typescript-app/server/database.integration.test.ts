@@ -102,9 +102,6 @@ describe('PostgreSQL-backed API', () => {
   });
 
   it('records successful authenticated games and aggregates statistics', async () => {
-    await firstUser.post('/api/games/roulette/spin').send(players).expect(403);
-    await firstUser.post('/api/games/horserace/race').send(players).expect(403);
-    await firstUser.post('/api/games/bomb/start').send(players).expect(403);
     await firstUser.post('/api/games/dice/roll').send(players).expect(200);
     await firstUser.post('/api/games/slots/spin').send(players).expect(200);
     await firstUser.post('/api/auth/upgrade').expect(200);

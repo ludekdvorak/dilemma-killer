@@ -104,7 +104,7 @@ export default function HorseRace({ players, onBack, onGoToAuth }: Props) {
   return <main className={styles.page}>
     <header className={styles.header}>
       <div className="game-navigation"><button className={styles.back} onClick={onBack}>← Games</button><GameAccount onGoToAuth={onGoToAuth} /></div>
-      <span className={styles.eyebrow}>PREMIUM · THE FINISH LINE AWAITS</span>
+      <span className={styles.eyebrow}>THE FINISH LINE AWAITS</span>
       <h1>HORSE <em>RACING</em></h1>
       <p>One horse per player. Cheer them on and see who crosses first.</p>
     </header>

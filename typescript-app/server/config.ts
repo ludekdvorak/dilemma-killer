@@ -24,6 +24,9 @@ const envSchema = z.object({
   RUN_MIGRATIONS_ON_START: z.enum(['true', 'false']).default('true').transform((value) => value === 'true'),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
   APP_BASE_URL: optionalEnvironmentValue(z.string().url()),
+  SUPPORT_URL: optionalEnvironmentValue(
+    z.string().trim().url().startsWith('https://', 'SUPPORT_URL must start with https://'),
+  ),
   GOOGLE_CLIENT_ID: optionalEnvironmentValue(z.string().trim().min(1)),
   GOPAY_GOID: optionalEnvironmentValue(z.string().min(1)),
   GOPAY_CLIENT_ID: optionalEnvironmentValue(z.string().min(1)),
@@ -86,6 +89,7 @@ export const config = {
   trustProxyHops: env.TRUST_PROXY_HOPS,
   authCookieName: 'dilemma_killer_session',
   appBaseUrl: env.APP_BASE_URL,
+  supportUrl: env.SUPPORT_URL ?? null,
   googleClientId: env.GOOGLE_CLIENT_ID,
   goPay: {
     configured: goPayConfigured,
