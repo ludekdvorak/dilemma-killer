@@ -7,7 +7,10 @@ export function needsDatabaseInitialization(method: string, path: string, hasSes
   if (method === 'POST' && path === '/api/auth/logout') return false;
   if (!hasSession) {
     if (method === 'GET' && ['/api/auth/me', '/api/games', '/api/games/'].includes(path)) return false;
-    if (method === 'POST' && ['/api/wheel/spin', '/api/games/dice/roll', '/api/games/slots/spin', '/api/games/cards/draw'].includes(path)) return false;
+    if (method === 'POST' && [
+      '/api/wheel/spin', '/api/games/dice/roll', '/api/games/slots/spin', '/api/games/cards/draw',
+      '/api/games/roulette/spin', '/api/games/horserace/race', '/api/games/bomb/start',
+    ].includes(path)) return false;
   }
   return true;
 }

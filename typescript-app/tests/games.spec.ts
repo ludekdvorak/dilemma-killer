@@ -20,7 +20,28 @@ async function mockPremiumAccount(page: Page) {
   } }));
 }
 
+async function mockConfig(page: Page, goPayConfigured: boolean, supportUrl: string | null) {
+  await page.route('**/api/config', (route) => route.fulfill({ json: {
+    mockUpgradeEnabled: false, goPayConfigured, supportUrl,
+    premiumPrice: { amountMinor: 200, formatted: '€2', currency: 'EUR', interval: 'month' },
+  } }));
+}
+
+test('every game is free and support is optional while payments are off', async ({ page }) => {
+  await mockConfig(page, false, 'https://ko-fi.com/example');
+  await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, json: { message: 'Guest' } }));
+  await page.goto('/');
+  const support = page.getByRole('link', { name: /Support the creator/ });
+  await expect(support).toHaveAttribute('href', 'https://ko-fi.com/example');
+  await openMenu(page);
+  await expect(support).toBeVisible();
+  await expect(page.getByText('PREMIUM', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: /Ticking Bomb/ }).click();
+  await expect(page.getByRole('button', { name: /LIGHT THE FUSE/ })).toBeVisible();
+});
+
 test('guests can draw cards and see only the three paid games locked', async ({ page }) => {
+  await mockConfig(page, true, null);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, json: { message: 'Guest' } }));
   await page.route('**/api/games/cards/draw', (route) => route.fulfill({ json: { winner: players[1], winnerIndex: 1 } }));

@@ -74,7 +74,7 @@ export default function TickingBomb({ players, onBack, onGoToAuth }: Props) {
   return <main className={styles.page}>
     <header className={styles.header}>
       <div className="game-navigation"><button className={styles.back} onClick={onBack}>← Games</button><GameAccount onGoToAuth={onGoToAuth} /></div>
-      <span className={styles.eyebrow}>PREMIUM · PASS IT FAST</span>
+      <span className={styles.eyebrow}>PASS IT FAST</span>
       <h1>TICKING <em>BOMB</em></h1>
       <p>Take turns with the button. Whoever holds the bomb when the timer runs out gets picked.</p>
     </header>

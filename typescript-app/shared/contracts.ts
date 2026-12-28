@@ -25,6 +25,7 @@ export type AuthResponse = UserProfile;
 export interface PublicConfig {
   mockUpgradeEnabled: boolean;
   goPayConfigured: boolean;
+  supportUrl: string | null;
   premiumPrice: {
     amountMinor: number;
     formatted: string;

@@ -84,7 +84,7 @@ export default function Roulette({ players, onBack, onGoToAuth }: Props) {
   return <main className={styles.page}>
     <header className={styles.header}>
       <div className="game-navigation"><button className={styles.back} onClick={onBack}>← Games</button><GameAccount onGoToAuth={onGoToAuth} /></div>
-      <span className={styles.eyebrow}>PREMIUM · RED OR BLACK</span>
+      <span className={styles.eyebrow}>RED OR BLACK</span>
       <h1>ROULETTE</h1>
       <p>Every player has an equal pocket. Throw the ball and see whose red or black number it finds.</p>
     </header>

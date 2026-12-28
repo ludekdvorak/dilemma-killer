@@ -1,6 +1,7 @@
-import { Router } from 'express';
+import { Router, type Request } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import type { GameId } from '../../shared/contracts.js';
+import { config } from '../config.js';
 import { pool } from '../db/pool.js';
 import { HttpError } from '../errors.js';
 import { drawCard, isGameLocked, listGames, raceHorses, rollDice, spinRoulette, spinSlots, spinWheel, startBomb } from '../services/games.js';
@@ -26,8 +27,13 @@ async function recordPlay(userId: number | undefined, gameId: GameId, playerCoun
   );
 }
 
-function requireUnlocked(gameId: GameId, premium: boolean): void {
-  if (isGameLocked(gameId, premium)) {
+// Premium games are locked only while there is a way to buy Premium.
+function hasFullAccess(request: Request): boolean {
+  return !config.goPay.configured || (request.user?.premium ?? false);
+}
+
+function requireUnlocked(gameId: GameId, request: Request): void {
+  if (isGameLocked(gameId, hasFullAccess(request))) {
     throw new HttpError(403, 'Premium is required for this game');
   }
 }
@@ -35,11 +41,11 @@ function requireUnlocked(gameId: GameId, premium: boolean): void {
 export const gamesRouter = Router();
 
 gamesRouter.get('/', (request, response) => {
-  response.json(listGames(request.user?.premium ?? false));
+  response.json(listGames(hasFullAccess(request)));
 });
 
 gamesRouter.post('/dice/roll', gameActionLimiter, async (request, response) => {
-  requireUnlocked('dice', request.user?.premium ?? false);
+  requireUnlocked('dice', request);
   const players = playersSchema.parse(request.body);
   const result = rollDice(players);
   await recordPlay(request.user?.id, 'dice', players.length);
@@ -47,7 +53,7 @@ gamesRouter.post('/dice/roll', gameActionLimiter, async (request, response) => {
 });
 
 gamesRouter.post('/cards/draw', gameActionLimiter, async (request, response) => {
-  requireUnlocked('cards', request.user?.premium ?? false);
+  requireUnlocked('cards', request);
   const players = playersSchema.parse(request.body);
   const result = drawCard(players);
   await recordPlay(request.user?.id, 'cards', players.length);
@@ -55,7 +61,7 @@ gamesRouter.post('/cards/draw', gameActionLimiter, async (request, response) => 
 });
 
 gamesRouter.post('/slots/spin', gameActionLimiter, async (request, response) => {
-  requireUnlocked('slots', request.user?.premium ?? false);
+  requireUnlocked('slots', request);
   const players = playersSchema.parse(request.body);
   const result = spinSlots(players);
   await recordPlay(request.user?.id, 'slots', players.length);
@@ -63,7 +69,7 @@ gamesRouter.post('/slots/spin', gameActionLimiter, async (request, response) => 
 });
 
 gamesRouter.post('/roulette/spin', gameActionLimiter, async (request, response) => {
-  requireUnlocked('roulette', request.user?.premium ?? false);
+  requireUnlocked('roulette', request);
   const players = playersSchema.parse(request.body);
   const result = spinRoulette(players);
   await recordPlay(request.user?.id, 'roulette', players.length);
@@ -71,7 +77,7 @@ gamesRouter.post('/roulette/spin', gameActionLimiter, async (request, response) 
 });
 
 gamesRouter.post('/horserace/race', gameActionLimiter, async (request, response) => {
-  requireUnlocked('horserace', request.user?.premium ?? false);
+  requireUnlocked('horserace', request);
   const players = playersSchema.parse(request.body);
   const result = raceHorses(players);
   await recordPlay(request.user?.id, 'horserace', players.length);
@@ -79,7 +85,7 @@ gamesRouter.post('/horserace/race', gameActionLimiter, async (request, response)
 });
 
 gamesRouter.post('/bomb/start', gameActionLimiter, async (request, response) => {
-  requireUnlocked('bomb', request.user?.premium ?? false);
+  requireUnlocked('bomb', request);
   const players = playersSchema.parse(request.body);
   const result = startBomb(players);
   await recordPlay(request.user?.id, 'bomb', players.length);
@@ -89,7 +95,7 @@ gamesRouter.post('/bomb/start', gameActionLimiter, async (request, response) => 
 export const wheelRouter = Router();
 
 wheelRouter.post('/spin', gameActionLimiter, async (request, response) => {
-  requireUnlocked('wheel', request.user?.premium ?? false);
+  requireUnlocked('wheel', request);
   const players = playersSchema.parse(request.body);
   const result = spinWheel(players);
   await recordPlay(request.user?.id, 'wheel', players.length);
