@@ -14,6 +14,7 @@ export interface GoPayPayment {
   amount: number;
   currency: string;
   gw_url?: string;
+  recurrence?: { recurrence_state?: 'REQUESTED' | 'STARTED' | 'STOPPED' };
 }
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
